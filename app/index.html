@@ -1,0 +1,809 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SaaS 订阅分析 KPI 总览 · Northwind Metrics</title><style>
+*{box-sizing:border-box}html{scrollbar-color:#334155 #070b14}
+body{margin:0;min-height:100vh;color:#eef2ff;font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;padding:28px;background:#070b14;}
+body::before,body::after{content:"";position:fixed;border-radius:50%;filter:blur(90px);pointer-events:none;z-index:0}
+body::before{width:560px;height:560px;left:-160px;top:-220px;background:radial-gradient(circle,#2563eb88,transparent 65%)}
+body::after{width:520px;height:520px;right:-180px;top:180px;background:radial-gradient(circle,#7c3aed77,transparent 65%)}
+.wrap{position:relative;z-index:1;max-width:1240px;margin:0 auto}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;flex-wrap:wrap;margin-bottom:20px}
+h1{font-size:30px;margin:0;letter-spacing:.5px;background:linear-gradient(90deg,#fff,#93c5fd 55%,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{color:#94a3b8;font-size:13px;margin-top:6px}.badge{padding:7px 12px;border:1px solid #ffffff2b;border-radius:999px;background:#ffffff10;backdrop-filter:blur(12px);font-size:12px;color:#cbd5e1}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin-bottom:16px}
+.card,.panel{background:linear-gradient(145deg,#ffffff14,#ffffff07);border:1px solid #ffffff1f;border-radius:18px;backdrop-filter:blur(16px);box-shadow:0 18px 45px #0008,inset 0 1px 0 #ffffff22;transition:transform .25s,box-shadow .25s,border-color .25s}
+.card{padding:18px;position:relative;overflow:hidden}.card::before{content:"";position:absolute;inset:0 0 auto;height:3px;background:var(--acc)}
+.card:hover,.panel:hover{transform:translateY(-4px);border-color:#ffffff38;box-shadow:0 24px 55px #000a,0 0 0 1px #ffffff14}
+.label{color:#a5b4fc;font-size:13px;display:flex;justify-content:space-between}.value{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:34px;font-weight:700;margin:9px 0 5px;text-shadow:0 0 24px #60a5fa55}
+.delta{font-size:13px;font-weight:600}.up{color:#34d399}.down{color:#fb7185}.spark{margin-top:10px}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:4px 0 14px}
+button,select{background:#111827cc;color:#e5e7eb;border:1px solid #ffffff26;border-radius:999px;padding:8px 16px;cursor:pointer;font-size:13px;transition:.2s}
+button:hover,select:hover{border-color:#60a5fa}button.active{background:linear-gradient(90deg,#2563eb,#7c3aed);border-color:transparent;box-shadow:0 8px 24px #2563eb66}
+.grid{display:grid;grid-template-columns:1.5fr 1fr;gap:16px}.grid2{display:grid;grid-template-columns:1fr 2fr;gap:16px;margin-top:16px}
+@media(max-width:980px){.grid,.grid2{grid-template-columns:1fr}body{padding:16px}h1{font-size:24px}}
+.panel{padding:19px;margin-bottom:0}.panel h2{font-size:15px;margin:0 0 4px}.hint{color:#94a3b8;font-size:12px;margin-bottom:10px}
+svg{width:100%;height:auto;display:block;overflow:visible}.tip{position:fixed;background:#020617ee;border:1px solid #ffffff2b;padding:8px 11px;border-radius:9px;font-size:12px;pointer-events:none;display:none;z-index:9;box-shadow:0 12px 30px #000c}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 8px;border-bottom:1px solid #ffffff17;text-align:left}
+th{color:#a5b4fc;cursor:pointer;user-select:none;white-space:nowrap}th:hover{color:#fff}td.num{font-family:ui-monospace,monospace}
+tr.dim{opacity:.28}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px}
+.bar{height:8px;border-radius:99px;background:#ffffff17;overflow:hidden;min-width:90px}.bar i{display:block;height:100%;border-radius:99px;transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.heat{border-collapse:separate;border-spacing:4px;font-size:12px}.heat td,.heat th{border:0;padding:7px 5px;text-align:center;border-radius:7px}
+.heat th{cursor:default}.heat td{font-family:ui-monospace,monospace;color:#e0e7ff;transition:transform .15s}.heat td:hover{transform:scale(1.12)}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:#cbd5e1;margin-top:8px}
+@keyframes draw{from{stroke-dashoffset:1400}to{stroke-dashoffset:0}}@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.anim{animation:fadeUp .55s backwards}.linepath{stroke-dasharray:1400;animation:draw 1.1s ease both}
+.col{transform-origin:bottom;transform-box:fill-box;animation:grow .7s cubic-bezier(.2,.8,.2,1) both}
+footer{color:#64748b;font-size:12px;margin-top:18px;text-align:center}
+
+.panel,.card,.grid>*,.grid2>*{min-width:0}
+#donut{max-width:270px;margin:auto}
+#forecast,.details{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#forecast div,.alert{padding:10px;background:#a78bfa12;border-radius:10px;color:#c4b5fd;font-size:12px}
+#forecast strong{display:block;font:bold 17px monospace;color:white;margin:4px 0}
+.alert{border-left:3px solid #fb7185;color:#fecdd3;margin-top:8px;line-height:1.7}
+#alerts{margin-top:15px}.details{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+#detail{margin:16px 0;border-color:#38bdf866}details{line-height:1.8;overflow-wrap:anywhere}summary{cursor:pointer;color:#93c5fd}
+.hit{cursor:pointer}.hit:hover,.hit:focus{fill:#ffffff12}#mean{color:#fcd34d}
+.heat td,.heat th{padding:8px 2px}.heat td:hover{transform:none;outline:1px solid white}
+#heat{display:grid;gap:10px}.hint{line-height:1.65}.tip{max-width:90vw}
+@media(max-width:1050px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.details{grid-template-columns:1fr}}
+@media(max-width:600px){body{padding:12px}.panel,.card{padding:12px}.grid,.grid2,.cards{gap:10px}.value{font-size:24px}.label{font-size:11px}.label span+span{display:none}
+button{padding:8px 11px}.toolbar{gap:7px}.toolbar>*{flex:1 1 43%}.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{padding:7px 12px;font-size:12px}.chip.active{background:linear-gradient(90deg,#2563eb,#7c3aed);border-color:transparent;box-shadow:0 6px 18px #2563eb55}
+td,th{padding:9px 2px;font-size:11px}.structure tr>*:last-child{display:none}.dot{margin-right:3px;width:7px;height:7px}
+.heat{border-spacing:2px}.heat td,.heat th{font-size:11px;padding:8px 1px}
+#forecast{gap:4px}#forecast div{font-size:11px;padding:7px 4px;text-align:center}#forecast strong{font-size:14px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* 美学优化轮：借鉴真实SaaS看板（克制光晕/等宽数字/层级留白） */
+body{background:#0a0f1c;font-feature-settings:"tnum";-webkit-font-smoothing:antialiased}
+body::before{opacity:.55}body::after{opacity:.45}
+h1{font-size:27px;letter-spacing:.2px}
+.card,.panel{border-radius:16px;box-shadow:0 10px 30px #0006,inset 0 1px 0 #ffffff1a}
+.card:hover,.panel:hover{transform:translateY(-2px)}
+.label{letter-spacing:.06em;font-size:12px;color:#8ea2c9}
+.value{font-variant-numeric:tabular-nums;letter-spacing:-.5px;text-shadow:none}
+.panel h2{font-size:14px;letter-spacing:.04em}
+.chips{background:#ffffff0a;border:1px solid #ffffff1c;border-radius:999px;padding:3px;gap:2px}
+.chip{border:0;background:transparent;padding:6px 12px}
+.chip:hover{color:#fff}
+button:focus-visible,.chip:focus-visible{outline:2px solid #60a5fa;outline-offset:2px}
+.toolbar{row-gap:8px}
+td.num,.heat td{font-variant-numeric:tabular-nums}
+@media(max-width:600px){.chips{flex:1 1 100%;justify-content:space-between}.chip{flex:1;padding:7px 4px}}
+</style></head><body><div class="wrap">
+<header><div><h1>SaaS 订阅分析 KPI 总览</h1><div class="sub">Northwind Metrics（虚构）· 2026 年月度数据 · 合成演示数据</div></div>
+<div class="badge" id="snapshot"></div></header>
+<div class="toolbar"><button id="b6">近 6 个月</button><button id="b12">近 12 个月</button>
+<input type="hidden" id="planFilter" value=""><div class="chips" data-target="planFilter" role="group" aria-label="套餐"><button class="chip active" data-v="">全部套餐</button><button class="chip" data-v="Starter">Starter</button><button class="chip" data-v="Growth">Growth</button><button class="chip" data-v="Scale">Scale</button></div>
+<input type="hidden" id="channelFilter" value=""><div class="chips" data-target="channelFilter" role="group" aria-label="渠道"><button class="chip active" data-v="">全部渠道</button><button class="chip" data-v="Organic">Organic</button><button class="chip" data-v="Paid">Paid</button><button class="chip" data-v="Referral">Referral</button></div></div>
+<details class="hint"><summary>筛选与计算口径 · 金额为美元，人数为分组估算</summary>
+近 6 / 12 月均截至 12 月，卡片比较末两月。渠道取当月合成计数。套餐按 Starter、Growth、Scale 顺序，用户权重 u = (916,737,340) / 1993，收入权重为 (22%,41%,37%)。MRR = 月总额 × 渠道活跃占比 × 套餐收入权重。活跃、新增、试用按 u 分摊，流失、转付费分别按 u 乘 (1.2,1,0.7)、(0.85,1,1.25) 后各自归一分摊。全部维度权重为 1。<br>
+月转付费人数 = 四舍五入(试用 × 原转化率)。流失率 = 月报流失率 × 分组流失人数占比 / 分组活跃占比，转化率 = 月报转化率 × 分组转付费人数占比 / 分组试用占比。占比均相对全月。ARPU = MRR / 活跃，LTV = ARPU / 流失率。分摊保留小数，展示独立取整，合计可能有尾差。<br>
+异常取 |实际 − 区间均值| &gt; 1.5 × 总体标准差。预测以 x = 0 至 n−1 对收入做最小二乘拟合 ŷ = ȳ + b(x−x̄)，b = Σ(x−x̄)(y−ȳ) / Sxx，Sxx = Σ(x−x̄)²。残差标准误 s = √(Σ(y−ŷ)² / (n−2))，均值 95% 置信带为 ŷ ± t × s × √(1/n + (x−x̄)²/Sxx)，6 / 12 月 t 分别为 2.776、2.228。</details>
+<div class="cards" id="cards"></div>
+<div class="grid"><section class="panel anim"><h2>MRR 趋势与预测</h2><div class="hint">点击实际月份下钻 · <span style="color:#fb7185">● 转化率异常</span> · 紫色虚线为预测，阴影为均值 95% 置信带</div><div id="line"></div><div id="forecast"></div></section>
+<section class="panel anim"><h2>流失率</h2><div class="hint"><span id="mean"></span> · 红柱为异常 · 点击月份下钻</div><div id="bars"></div><div id="alerts"></div></section></div>
+<section class="panel" id="detail" tabindex="-1" hidden></section>
+<div class="grid2"><div class="panel anim"><h2>套餐 MRR 占比</h2><div class="hint">环形图 · 中心为当月 MRR</div><div id="donut"></div><div class="legend" id="legend"></div></div>
+<div class="panel anim"><h2>月度运营热力表</h2><div class="hint">颜色深浅为该指标所选区间内的相对强度</div><div id="heat"></div></div></div>
+<div class="panel anim" style="margin-top:16px"><h2>套餐结构</h2><div class="hint">点击表头排序 · 当前渠道的 12 月分布，淡色行为对照</div>
+<table class="structure"><thead><tr><th data-k="plan">套餐 ↕</th><th data-k="users">用户数 ↕</th><th data-k="mrr_share">MRR 占比 ↕</th><th data-k="mrr">套餐 MRR ↕</th><th>占比条</th></tr></thead><tbody id="plans"></tbody></table></div>
+<footer>合成演示数据 · MRR = 活跃用户 × ARPU · LTV = ARPU / 流失率 · 无外部网络请求</footer></div>
+<div class="tip" id="tip"></div>
+<script>const DATA={
+  "generated": "synthetic, seed 11601, no real business data",
+  "currency": "USD",
+  "monthly": [
+    {
+      "month": "2026-01",
+      "active_users": 878,
+      "new_users": 103,
+      "churned_users": 45,
+      "churn_rate": 0.055,
+      "arpu": 118.56,
+      "mrr": 104095.68,
+      "trials": 322,
+      "trial_conversion": 0.2504,
+      "ltv": 2155.64,
+      "converted": 81
+    },
+    {
+      "month": "2026-02",
+      "active_users": 922,
+      "new_users": 90,
+      "churned_users": 46,
+      "churn_rate": 0.0535,
+      "arpu": 117.34,
+      "mrr": 108187.48,
+      "trials": 272,
+      "trial_conversion": 0.2525,
+      "ltv": 2193.27,
+      "converted": 69
+    },
+    {
+      "month": "2026-03",
+      "active_users": 990,
+      "new_users": 112,
+      "churned_users": 44,
+      "churn_rate": 0.0486,
+      "arpu": 122.44,
+      "mrr": 121215.6,
+      "trials": 318,
+      "trial_conversion": 0.2524,
+      "ltv": 2519.34,
+      "converted": 80
+    },
+    {
+      "month": "2026-04",
+      "active_users": 1029,
+      "new_users": 89,
+      "churned_users": 50,
+      "churn_rate": 0.0515,
+      "arpu": 121.3,
+      "mrr": 124817.7,
+      "trials": 251,
+      "trial_conversion": 0.2706,
+      "ltv": 2355.34,
+      "converted": 68
+    },
+    {
+      "month": "2026-05",
+      "active_users": 1106,
+      "new_users": 120,
+      "churned_users": 43,
+      "churn_rate": 0.0424,
+      "arpu": 127.44,
+      "mrr": 140948.64,
+      "trials": 350,
+      "trial_conversion": 0.2565,
+      "ltv": 3005.66,
+      "converted": 90
+    },
+    {
+      "month": "2026-06",
+      "active_users": 1209,
+      "new_users": 150,
+      "churned_users": 47,
+      "churn_rate": 0.043,
+      "arpu": 126.27,
+      "mrr": 152660.43,
+      "trials": 428,
+      "trial_conversion": 0.242,
+      "ltv": 2936.51,
+      "converted": 104
+    },
+    {
+      "month": "2026-07",
+      "active_users": 1298,
+      "new_users": 145,
+      "churned_users": 56,
+      "churn_rate": 0.0467,
+      "arpu": 133.1,
+      "mrr": 172763.8,
+      "trials": 454,
+      "trial_conversion": 0.2704,
+      "ltv": 2850.11,
+      "converted": 123
+    },
+    {
+      "month": "2026-08",
+      "active_users": 1391,
+      "new_users": 144,
+      "churned_users": 51,
+      "churn_rate": 0.0394,
+      "arpu": 130.53,
+      "mrr": 181567.23,
+      "trials": 384,
+      "trial_conversion": 0.267,
+      "ltv": 3312.94,
+      "converted": 103
+    },
+    {
+      "month": "2026-09",
+      "active_users": 1532,
+      "new_users": 193,
+      "churned_users": 52,
+      "churn_rate": 0.0381,
+      "arpu": 135.51,
+      "mrr": 207601.32,
+      "trials": 571,
+      "trial_conversion": 0.217,
+      "ltv": 3556.69,
+      "converted": 124
+    },
+    {
+      "month": "2026-10",
+      "active_users": 1650,
+      "new_users": 178,
+      "churned_users": 60,
+      "churn_rate": 0.0398,
+      "arpu": 134.04,
+      "mrr": 221166.0,
+      "trials": 483,
+      "trial_conversion": 0.2255,
+      "ltv": 3367.84,
+      "converted": 109
+    },
+    {
+      "month": "2026-11",
+      "active_users": 1804,
+      "new_users": 215,
+      "churned_users": 61,
+      "churn_rate": 0.0371,
+      "arpu": 136.25,
+      "mrr": 245795.0,
+      "trials": 654,
+      "trial_conversion": 0.2846,
+      "ltv": 3672.51,
+      "converted": 186
+    },
+    {
+      "month": "2026-12",
+      "active_users": 1993,
+      "new_users": 247,
+      "churned_users": 58,
+      "churn_rate": 0.0325,
+      "arpu": 143.9,
+      "mrr": 286792.7,
+      "trials": 707,
+      "trial_conversion": 0.2522,
+      "ltv": 4427.69,
+      "converted": 178
+    }
+  ],
+  "plans": [
+    {
+      "plan": "Starter",
+      "users": 916,
+      "mrr_share": 0.22
+    },
+    {
+      "plan": "Growth",
+      "users": 737,
+      "mrr_share": 0.41
+    },
+    {
+      "plan": "Scale",
+      "users": 340,
+      "mrr_share": 0.37
+    }
+  ],
+  "headline": {
+    "mrr": 286792.7,
+    "churn_rate": 0.0325,
+    "ltv": 4427.69,
+    "trial_conversion": 0.2522,
+    "active_users": 1993
+  },
+  "channels": [
+    {
+      "month": "2026-01",
+      "channel": "Organic",
+      "new_users": 45,
+      "churned_users": 18,
+      "trials": 130,
+      "converted": 36,
+      "active_users": 421
+    },
+    {
+      "month": "2026-01",
+      "channel": "Paid",
+      "new_users": 39,
+      "churned_users": 19,
+      "trials": 126,
+      "converted": 25,
+      "active_users": 282
+    },
+    {
+      "month": "2026-01",
+      "channel": "Referral",
+      "new_users": 19,
+      "churned_users": 8,
+      "trials": 66,
+      "converted": 20,
+      "active_users": 175
+    },
+    {
+      "month": "2026-02",
+      "channel": "Organic",
+      "new_users": 39,
+      "churned_users": 22,
+      "trials": 104,
+      "converted": 30,
+      "active_users": 438
+    },
+    {
+      "month": "2026-02",
+      "channel": "Paid",
+      "new_users": 33,
+      "churned_users": 18,
+      "trials": 130,
+      "converted": 23,
+      "active_users": 297
+    },
+    {
+      "month": "2026-02",
+      "channel": "Referral",
+      "new_users": 18,
+      "churned_users": 6,
+      "trials": 38,
+      "converted": 16,
+      "active_users": 187
+    },
+    {
+      "month": "2026-03",
+      "channel": "Organic",
+      "new_users": 48,
+      "churned_users": 16,
+      "trials": 135,
+      "converted": 38,
+      "active_users": 470
+    },
+    {
+      "month": "2026-03",
+      "channel": "Paid",
+      "new_users": 38,
+      "churned_users": 21,
+      "trials": 127,
+      "converted": 26,
+      "active_users": 314
+    },
+    {
+      "month": "2026-03",
+      "channel": "Referral",
+      "new_users": 26,
+      "churned_users": 7,
+      "trials": 56,
+      "converted": 16,
+      "active_users": 206
+    },
+    {
+      "month": "2026-04",
+      "channel": "Organic",
+      "new_users": 40,
+      "churned_users": 20,
+      "trials": 104,
+      "converted": 32,
+      "active_users": 490
+    },
+    {
+      "month": "2026-04",
+      "channel": "Paid",
+      "new_users": 32,
+      "churned_users": 21,
+      "trials": 112,
+      "converted": 22,
+      "active_users": 325
+    },
+    {
+      "month": "2026-04",
+      "channel": "Referral",
+      "new_users": 17,
+      "churned_users": 9,
+      "trials": 35,
+      "converted": 14,
+      "active_users": 214
+    },
+    {
+      "month": "2026-05",
+      "channel": "Organic",
+      "new_users": 49,
+      "churned_users": 19,
+      "trials": 159,
+      "converted": 44,
+      "active_users": 520
+    },
+    {
+      "month": "2026-05",
+      "channel": "Paid",
+      "new_users": 44,
+      "churned_users": 16,
+      "trials": 124,
+      "converted": 26,
+      "active_users": 353
+    },
+    {
+      "month": "2026-05",
+      "channel": "Referral",
+      "new_users": 27,
+      "churned_users": 8,
+      "trials": 67,
+      "converted": 20,
+      "active_users": 233
+    },
+    {
+      "month": "2026-06",
+      "channel": "Organic",
+      "new_users": 56,
+      "churned_users": 18,
+      "trials": 172,
+      "converted": 48,
+      "active_users": 558
+    },
+    {
+      "month": "2026-06",
+      "channel": "Paid",
+      "new_users": 63,
+      "churned_users": 21,
+      "trials": 195,
+      "converted": 34,
+      "active_users": 395
+    },
+    {
+      "month": "2026-06",
+      "channel": "Referral",
+      "new_users": 31,
+      "churned_users": 8,
+      "trials": 61,
+      "converted": 22,
+      "active_users": 256
+    },
+    {
+      "month": "2026-07",
+      "channel": "Organic",
+      "new_users": 63,
+      "churned_users": 22,
+      "trials": 148,
+      "converted": 55,
+      "active_users": 599
+    },
+    {
+      "month": "2026-07",
+      "channel": "Paid",
+      "new_users": 57,
+      "churned_users": 27,
+      "trials": 221,
+      "converted": 44,
+      "active_users": 425
+    },
+    {
+      "month": "2026-07",
+      "channel": "Referral",
+      "new_users": 25,
+      "churned_users": 7,
+      "trials": 85,
+      "converted": 24,
+      "active_users": 274
+    },
+    {
+      "month": "2026-08",
+      "channel": "Organic",
+      "new_users": 71,
+      "churned_users": 18,
+      "trials": 153,
+      "converted": 46,
+      "active_users": 652
+    },
+    {
+      "month": "2026-08",
+      "channel": "Paid",
+      "new_users": 46,
+      "churned_users": 25,
+      "trials": 172,
+      "converted": 34,
+      "active_users": 446
+    },
+    {
+      "month": "2026-08",
+      "channel": "Referral",
+      "new_users": 27,
+      "churned_users": 8,
+      "trials": 59,
+      "converted": 23,
+      "active_users": 293
+    },
+    {
+      "month": "2026-09",
+      "channel": "Organic",
+      "new_users": 81,
+      "churned_users": 21,
+      "trials": 206,
+      "converted": 61,
+      "active_users": 712
+    },
+    {
+      "month": "2026-09",
+      "channel": "Paid",
+      "new_users": 69,
+      "churned_users": 22,
+      "trials": 248,
+      "converted": 38,
+      "active_users": 493
+    },
+    {
+      "month": "2026-09",
+      "channel": "Referral",
+      "new_users": 43,
+      "churned_users": 9,
+      "trials": 117,
+      "converted": 25,
+      "active_users": 327
+    },
+    {
+      "month": "2026-10",
+      "channel": "Organic",
+      "new_users": 79,
+      "churned_users": 23,
+      "trials": 189,
+      "converted": 48,
+      "active_users": 768
+    },
+    {
+      "month": "2026-10",
+      "channel": "Paid",
+      "new_users": 64,
+      "churned_users": 27,
+      "trials": 221,
+      "converted": 35,
+      "active_users": 530
+    },
+    {
+      "month": "2026-10",
+      "channel": "Referral",
+      "new_users": 35,
+      "churned_users": 10,
+      "trials": 73,
+      "converted": 26,
+      "active_users": 352
+    },
+    {
+      "month": "2026-11",
+      "channel": "Organic",
+      "new_users": 83,
+      "churned_users": 22,
+      "trials": 264,
+      "converted": 71,
+      "active_users": 829
+    },
+    {
+      "month": "2026-11",
+      "channel": "Paid",
+      "new_users": 87,
+      "churned_users": 28,
+      "trials": 289,
+      "converted": 64,
+      "active_users": 589
+    },
+    {
+      "month": "2026-11",
+      "channel": "Referral",
+      "new_users": 45,
+      "churned_users": 11,
+      "trials": 101,
+      "converted": 51,
+      "active_users": 386
+    },
+    {
+      "month": "2026-12",
+      "channel": "Organic",
+      "new_users": 105,
+      "churned_users": 20,
+      "trials": 271,
+      "converted": 82,
+      "active_users": 914
+    },
+    {
+      "month": "2026-12",
+      "channel": "Paid",
+      "new_users": 88,
+      "churned_users": 28,
+      "trials": 321,
+      "converted": 58,
+      "active_users": 649
+    },
+    {
+      "month": "2026-12",
+      "channel": "Referral",
+      "new_users": 54,
+      "churned_users": 10,
+      "trials": 115,
+      "converted": 38,
+      "active_users": 430
+    }
+  ]
+};
+const $=id=>document.getElementById(id), tip=$("tip");
+const fmt$=v=>"$"+Math.round(v).toLocaleString("en-US"),pct=(v,d=2)=>(v*100).toFixed(d)+"%";
+const COLORS=["#38bdf8","#a78bfa","#34d399"],ACC=["#38bdf8","#f59e0b","#a78bfa","#34d399"];
+function delta(k,invert){const d=(cur[k]-prev[k])/prev[k],good=invert?d<0:d>0;
+ return `<span class="delta ${good?"up":"down"}">${d>=0?"▲":"▼"} ${Math.abs(d*100).toFixed(1)}% 环比</span>`}
+function spark(key,color){const vals=m.map(r=>r[key]),mn=Math.min(...vals),mx=Math.max(...vals),W=220,H=44;
+ const pts=vals.map((v,i)=>`${(i*(W-8)/(m.length-1)+4).toFixed(1)},${(H-5-(v-mn)/((mx-mn)||1)*(H-12)).toFixed(1)}`).join(" ");
+ return `<svg class="spark" viewBox="0 0 ${W} ${H}"><polyline points="${pts}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/><circle cx="${W-4}" cy="${pts.split(" ").pop().split(",")[1]}" r="3.5" fill="${color}"/></svg>`}
+function drawCards(){
+const cardDefs=[["MRR · 月经常性收入","mrr",cur.mrr,v=>fmt$(v),false],["流失率","churn_rate",cur.churn_rate,v=>pct(v),true],
+ ["LTV · 客户终身价值","ltv",cur.ltv,v=>fmt$(v),false],["试用转付费率","trial_conversion",cur.trial_conversion,v=>pct(v),false]];
+document.getElementById("cards").innerHTML=cardDefs.map((c,i)=>
+ `<div class="card anim" style="--acc:${ACC[i]};animation-delay:${i*0.08}s"><div class="label"><span>${c[0]}</span><span>12月</span></div>
+ <div class="value" data-v="${c[2]}" data-i="${i}">0</div>${delta(c[1],c[4])}${spark(c[1],ACC[i])}</div>`).join("");
+document.querySelectorAll(".value").forEach(el=>{const end=+el.dataset.v,fmt=cardDefs[+el.dataset.i][3],t0=performance.now();
+ const step=t=>{const p=Math.min(1,(t-t0)/550),e=1-Math.pow(1-p,3);el.textContent=fmt(end*e);if(p<1 && el.isConnected)requestAnimationFrame(step)};requestAnimationFrame(step)});
+}
+function showTip(e,txt){tip.style.display="block";tip.innerHTML=txt;tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-6)+"px";tip.style.top=Math.min(e.clientY+14,innerHeight-tip.offsetHeight-6)+"px"}
+function hideTip(){tip.style.display="none"}
+function drawDonut(filter){const cx=150,cy=140,R=104,r=66;let a=-Math.PI/2;const segs=plans.map((p,i)=>{
+ const sweep=p.mrr_share*Math.PI*2,a2=a+sweep,large=sweep>Math.PI?1:0;
+ const pt=(rad,ang)=>`${(cx+rad*Math.cos(ang)).toFixed(1)} ${(cy+rad*Math.sin(ang)).toFixed(1)}`;
+ const d=`M${pt(R,a)} A${R} ${R} 0 ${large} 1 ${pt(R,a2)} L${pt(r,a2)} A${r} ${r} 0 ${large} 0 ${pt(r,a)} Z`;a=a2;
+ const dim=filter&&filter!==p.plan;return `<path d="${d}" fill="${COLORS[i]}" opacity="${dim?0.16:0.92}" stroke="#070b14" stroke-width="3"><title>${p.plan} ${pct(p.mrr_share,0)}</title></path>`}).join("");
+ const sel=plans.find(p=>p.plan===filter);
+ document.getElementById("donut").innerHTML=`<svg viewBox="0 0 300 280">${segs}
+ <text x="${cx}" y="${cy-8}" fill="#fff" font-size="24" font-weight="700" text-anchor="middle" font-family="ui-monospace,monospace">${fmt$(cur.mrr)}</text>
+ <text x="${cx}" y="${cy+18}" fill="#94a3b8" font-size="12" text-anchor="middle">${sel?sel.plan+" 套餐 MRR":"当月总 MRR"}</text></svg>`;
+ document.getElementById("legend").innerHTML=plans.map((p,i)=>`<span style="opacity:${filter&&filter!==p.plan?.35:1}"><i class="dot" style="background:${COLORS[i]}"></i>${p.plan} ${pct(p.mrr_share,0)} · ${Math.round(p.users).toLocaleString()} 人</span>`).join("")}
+let sortKey="users",sortDir=-1;
+function drawPlans(){const filter=document.getElementById("planFilter").value;
+ const rows=plans.slice()
+  .sort((a,b)=>(typeof a[sortKey]==="string"?a[sortKey].localeCompare(b[sortKey]):a[sortKey]-b[sortKey])*sortDir);
+ document.getElementById("plans").innerHTML=rows.map(p=>`<tr class="${filter&&filter!==p.plan?"dim":""}">
+ <td><i class="dot" style="background:${COLORS[p.i]}"></i>${p.plan}</td><td class="num">${Math.round(p.users).toLocaleString()}</td>
+ <td class="num">${pct(p.mrr_share,0)}</td><td class="num">${fmt$(p.mrr)}</td>
+ <td><div class="bar"><i style="width:${p.mrr_share*100}%;background:${COLORS[p.i]}"></i></div></td></tr>`).join("");
+ drawDonut(filter)}
+document.querySelectorAll("th[data-k]").forEach(th=>th.onclick=()=>{const k=th.dataset.k;
+ if(sortKey===k)sortDir*=-1;else{sortKey=k;sortDir=k==="plan"?1:-1}drawPlans()});
+const sum = values => values.reduce((a,b)=>a+b,0);
+const average = values => sum(values)/values.length;
+const state = {range:12, plan:'', channel:'', month:null};
+let m, cur, prev, plans;
+function segment(row, plan, channel){
+  const c = channel ? DATA.channels.find(d=>d.month===row.month && d.channel===channel) : row;
+  const p = DATA.plans.find(d=>d.plan===plan);
+  function weight(factors){
+    if(!p) return 1;
+    const counts = DATA.plans.map((d,i)=>d.users*factors[i]);
+    return counts[DATA.plans.indexOf(p)]/sum(counts);
+  }
+  const u = weight([1,1,1]);
+  const active_users = c.active_users*u, trials = c.trials*u;
+  const churned_users = c.churned_users*weight([1.2,1,.7]);
+  const baseConverted = c.converted ?? row.trials*row.trial_conversion;
+  const rowConverted = row.trials*row.trial_conversion;
+  const converted = baseConverted*weight([.85,1,1.25]);
+  const mrr = row.mrr*(c.active_users/row.active_users)*(p?.mrr_share ?? 1);
+  const arpu = mrr/active_users;
+  const churn_rate = (!plan && !channel) ? row.churn_rate
+    : row.churn_rate*(churned_users/row.churned_users)/(active_users/row.active_users);
+  const trial_conversion = (!plan && !channel) ? row.trial_conversion
+    : row.trial_conversion*(converted/rowConverted)/(trials/row.trials);
+  return {month:row.month, active_users, new_users:c.new_users*u, trials, converted,
+          churned_users, mrr, arpu, churn_rate, trial_conversion, ltv:arpu/churn_rate};
+}
+function forecast(rows){
+  const y=rows.map(r=>r.mrr), n=y.length, mid=(n-1)/2, mean=average(y);
+  const xx=sum(y.map((_,i)=>(i-mid)**2));
+  const slope=sum(y.map((v,i)=>(i-mid)*(v-mean)))/xx;
+  const fit=x=>mean+slope*(x-mid);
+  const se=Math.sqrt(sum(y.map((v,i)=>(v-fit(i))**2))/(n-2));
+  return [n,n+1,n+2].map((x,i)=>{
+    const margin=(n===6?2.776:2.228)*se*Math.sqrt(1/n+(x-mid)**2/xx);
+    return {month:`2027-0${i+1}`,mrr:fit(x),lo:fit(x)-margin,hi:fit(x)+margin};
+  });
+}
+function anomalies(rows){
+  return ['churn_rate','trial_conversion'].flatMap(key=>{
+    const mean=average(rows.map(r=>r[key]));
+    const sd=Math.sqrt(average(rows.map(r=>(r[key]-mean)**2)));
+    return rows.filter(r=>Math.abs(r[key]-mean)>1.5*sd).map(r=>({key,month:r.month,mean,value:r[key]}));
+  });
+}
+function drawCharts(){
+  const future=forecast(m), flags=anomalies(m);
+  const red=(row,key)=>flags.some(f=>f.month===row.month && f.key===key);
+  $('alerts').innerHTML=`<h2>异常清单 · ${flags.length}</h2>`+ (flags.map(f=>
+    `<div class="alert">${f.month} · ${f.key==='churn_rate'?'流失率':'试用转化率'} <b>${pct(f.value)}</b><br>均值 ${pct(f.mean)} · ${f.value>f.mean?'+':''}${((f.value-f.mean)*100).toFixed(2)} 个百分点</div>`).join('') || '<div class="hint">区间内无超过 1.5 倍标准差的月份</div>');
+  $('forecast').innerHTML=future.map(f=>`<div>${f.month}<strong>${fmt$(f.mrr)}</strong>${fmt$(f.lo)} – ${fmt$(f.hi)}</div>`).join('');
+  const mean=average(m.map(r=>r.churn_rate));
+  $('mean').textContent='虚线均值 '+pct(mean);
+  for(const id of ['line','bars']){
+    const line=id==='line', host=$(id), rows=line?m.concat(future):m;
+    const W=host.clientWidth, H=W<500?215:250, bottom=H-26, left=line?43:1;
+    const step=(W-left-1)/rows.length, X=i=>left+step*(i+.5);
+    const max=line?Math.max(...m.map(r=>r.mrr),...future.map(r=>r.hi))*1.06:Math.max(...m.map(r=>r.churn_rate))*1.14;
+    const Y=v=>bottom-v/max*(bottom-8);
+    const path=points=>points.map(([x,y],i)=>`${i?'L':'M'}${x} ${y}`).join(' ');
+    const points=m.map((r,i)=>[X(i),Y(r.mrr)]);
+    const ahead=key=>future.map((r,i)=>[X(i+m.length),Y(r[key])]);
+    let svg=`<svg viewBox="0 0 ${W} ${H}" font-size="11" text-anchor="middle" fill="#b4c3da">
+    <defs><linearGradient id="${id}Gradient" x2="0" y2="1"><stop stop-color="${line?'#38bdf8':'#fbbf24'}" stop-opacity="${line?.52:1}"/><stop offset="1" stop-color="${line?'#7c3aed':'#f97316'}" stop-opacity="${line?.03:.6}"/></linearGradient></defs>`;
+    if(line){
+      for(let j=0;j<=4;j++){
+        const v=max*j/4;
+        svg+=`<path d="M${left} ${Y(v)}H${W}" stroke="#ffffff20"/><text x="39" y="${Y(v)+4}" text-anchor="end">$${Math.round(v/1000)}k</text>`;
+      }
+      svg+=`<path d="${path(points)} V${bottom} H${X(0)}Z" fill="url(#lineGradient)"/>
+        <path class="linepath" d="${path(points)}" fill="none" stroke="#38bdf8" stroke-width="3"/>
+        <path class="band" d="${path([...ahead('hi'),...ahead('lo').reverse()])}Z" fill="#a78bfa55"/>
+        <path d="${path([points.at(-1),...ahead('mrr')])}" fill="none" stroke="#c4b5fd" stroke-width="2" stroke-dasharray="5 4"/>`;
+    }
+    rows.forEach((r,i)=>{
+      const x=X(i), actual=i<m.length;
+      if(line){
+        const color=red(r,'trial_conversion')?'#fb7185':actual?'#38bdf8':'#c4b5fd';
+        svg+=`<circle cx="${x}" cy="${Y(r.mrr)}" r="4" fill="${color}" stroke="#111827"/>`;
+      }else{
+        const y=Y(r.churn_rate);
+        svg+=`<rect class="col" x="${x-step*.34}" y="${y}" width="${step*.68}" height="${bottom-y}" rx="4" fill="${red(r,'churn_rate')?'#fb7185':'url(#barsGradient)'}"/>
+        <text x="${x}" y="${y-6}" font-size="${step<32?10:11}">${pct(r.churn_rate,1)}</text>`;
+      }
+      svg+=`<text x="${x}" y="${H-6}" fill="${actual?'#b4c3da':'#c4b5fd'}">${r.month.slice(5)}${step>32?'月':''}</text>`;
+    });
+    svg+=line?`<g id="cross" opacity="0"><path stroke="white" stroke-dasharray="3 4"/><circle r="5" fill="white"/></g>`:
+      `<path d="M0 ${Y(mean)}H${W}" stroke="#fff" stroke-dasharray="4 4"/>`;
+    host.innerHTML=svg+m.map((r,i)=>`<rect class="hit" tabindex="0" role="button" aria-label="${r.month} 下钻" x="${left+i*step}" width="${step}" height="${H}" fill="transparent"/>`).join('')+'</svg>';
+    host.querySelectorAll('.hit').forEach((el,i)=>{
+      const r=m[i];
+      el.onmousemove=e=>{
+        if(line){
+          const [x,y]=points[i], cross=$('cross');
+          cross.setAttribute('opacity',1);
+          cross.firstElementChild.setAttribute('d',`M${x} 0V${bottom}M${left} ${y}H${W}`);
+          cross.lastElementChild.setAttribute('cx',x);
+          cross.lastElementChild.setAttribute('cy',y);
+        }
+        showTip(e,`${r.month}<br>MRR ${fmt$(r.mrr)} · 活跃用户 ${Math.round(r.active_users)}<br>流失 ${pct(r.churn_rate)} · 转化 ${pct(r.trial_conversion)}`);
+      };
+      el.onmouseleave=()=>{hideTip();if(line) $('cross').setAttribute('opacity',0)};
+      el.onclick=()=>{el.onmouseleave();state.month=r.month;drawDetail();$('detail').focus()};
+      el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}};
+    });
+  }
+}
+function drawHeat(){
+  const metrics=[['新增','new_users',Math.round,199],['流失','churned_users',Math.round,16],
+    ['试用','trials',Math.round,262],['转化率','trial_conversion',pct,152],['ARPU','arpu',v=>'$'+v.toFixed(2),43]];
+  const size=$('heat').clientWidth<470?4:6;
+  let html='';
+  for(let i=0;i<m.length;i+=size){
+    const rows=m.slice(i,i+size);
+    html+='<table class="heat"><tr><th>指标</th>'+rows.map(r=>`<th>${+r.month.slice(5)}月</th>`).join('')+'</tr>';
+    for(const [name,key,format,hue] of metrics){
+      const vals=m.map(r=>r[key]), min=Math.min(...vals), span=Math.max(...vals)-min;
+      html+=`<tr><th>${name}</th>`+rows.map(r=>{
+        const alpha=.1+.65*(r[key]-min)/(span||1);
+        return `<td style="background:hsla(${hue},85%,40%,${alpha})">${format(r[key])}</td>`;
+      }).join('')+'</tr>';
+    }
+    html+='</table>';
+  }
+  $('heat').innerHTML=html;
+}
+function drawDetail(){
+  const panel=$('detail'), row=DATA.monthly.find(r=>r.month===state.month);
+  panel.hidden=!row;
+  if(!row) return;
+  function table(label,names,selected,compute){
+    return `<table><thead><tr><th>${label}</th><th>活跃</th><th>MRR</th><th>流失 / 率</th><th>转付费 / 率</th></tr></thead><tbody>`+
+      names.filter(n=>!selected||n===selected).map(name=>{
+        const r=compute(name);
+        return `<tr><td>${name}</td><td>${Math.round(r.active_users)}</td><td>${fmt$(r.mrr)}</td>
+          <td>${Math.round(r.churned_users)} / ${pct(r.churn_rate)}</td><td>${Math.round(r.converted)} / ${pct(r.trial_conversion)}</td></tr>`;
+      }).join('')+'</tbody></table>';
+  }
+  panel.innerHTML=`<h2><button id="back">总览</button> / ${state.month}</h2><div class="details">`+
+    table('套餐',DATA.plans.map(p=>p.plan),state.plan,p=>segment(row,p,state.channel))+
+    table('渠道',DATA.channels.filter(c=>c.month===state.month).map(c=>c.channel),state.channel,c=>segment(row,state.plan,c))+'</div>';
+  $('back').onclick=()=>{state.month=null;drawDetail();$('b'+state.range).focus()};
+}
+function render(){
+  hideTip();
+  state.plan=$('planFilter').value;
+  state.channel=$('channelFilter').value;
+  m=DATA.monthly.slice(-state.range).map(row=>segment(row,state.plan,state.channel));
+  if(!m.some(r=>r.month===state.month)) state.month=null;
+  cur=m.at(-1); prev=m.at(-2);
+  plans=DATA.plans.map((p,i)=>{
+    const row=segment(DATA.monthly.at(-1),p.plan,state.channel);
+    return {...p,i,users:row.active_users,mrr:row.mrr};
+  });
+  $('snapshot').textContent=`● ${cur.month} 当月快照 · 活跃用户 ${Math.round(cur.active_users).toLocaleString('en-US')}`;
+  for(const n of [6,12]) $('b'+n).classList.toggle('active',state.range===n);
+  drawCards();drawCharts();drawHeat();drawPlans();drawDetail();
+}
+for(const n of [6,12]) $('b'+n).onclick=()=>{state.range=n;render()};
+document.querySelectorAll('.chips').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;g.querySelectorAll('.chip').forEach(c=>c.classList.toggle('active',c===b));$(g.dataset.target).value=b.dataset.v;render();}));
+window.onresize=()=>{hideTip();drawCharts();drawHeat()};
+render();
+</script></body></html>

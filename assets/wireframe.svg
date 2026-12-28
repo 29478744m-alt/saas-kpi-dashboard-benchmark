@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="600" viewBox="0 0 960 600">
+<rect width="960" height="600" fill="#f4f4f5"/>
+<text x="32" y="44" font-family="sans-serif" font-size="22" fill="#111">SaaS KPI 总览（线框）</text>
+<g font-family="sans-serif" font-size="14" fill="#333">
+<rect x="32" y="64" width="208" height="96" rx="10" fill="#fff" stroke="#bbb"/><text x="48" y="96">MRR 卡</text><text x="48" y="124">当月值 + 环比</text>
+<rect x="256" y="64" width="208" height="96" rx="10" fill="#fff" stroke="#bbb"/><text x="272" y="96">流失率卡</text><text x="272" y="124">当月值 + 环比</text>
+<rect x="480" y="64" width="208" height="96" rx="10" fill="#fff" stroke="#bbb"/><text x="496" y="96">LTV 卡</text><text x="496" y="124">当月值 + 环比</text>
+<rect x="704" y="64" width="224" height="96" rx="10" fill="#fff" stroke="#bbb"/><text x="720" y="96">试用转付费率卡</text><text x="720" y="124">当月值 + 环比</text>
+<rect x="32" y="184" width="560" height="240" rx="10" fill="#fff" stroke="#bbb"/><text x="48" y="216">MRR 趋势折线图（6/12 月切换）</text>
+<rect x="608" y="184" width="320" height="240" rx="10" fill="#fff" stroke="#bbb"/><text x="624" y="216">流失率柱状图</text>
+<rect x="32" y="448" width="896" height="120" rx="10" fill="#fff" stroke="#bbb"/><text x="48" y="480">套餐结构表 Starter / Growth / Scale</text>
+</g></svg>

@@ -1,0 +1,512 @@
+{
+  "generated": "synthetic, seed 11601, no real business data",
+  "currency": "USD",
+  "monthly": [
+    {
+      "month": "2026-01",
+      "active_users": 878,
+      "new_users": 103,
+      "churned_users": 45,
+      "churn_rate": 0.055,
+      "arpu": 118.56,
+      "mrr": 104095.68,
+      "trials": 322,
+      "trial_conversion": 0.2504,
+      "ltv": 2155.64,
+      "converted": 81
+    },
+    {
+      "month": "2026-02",
+      "active_users": 922,
+      "new_users": 90,
+      "churned_users": 46,
+      "churn_rate": 0.0535,
+      "arpu": 117.34,
+      "mrr": 108187.48,
+      "trials": 272,
+      "trial_conversion": 0.2525,
+      "ltv": 2193.27,
+      "converted": 69
+    },
+    {
+      "month": "2026-03",
+      "active_users": 990,
+      "new_users": 112,
+      "churned_users": 44,
+      "churn_rate": 0.0486,
+      "arpu": 122.44,
+      "mrr": 121215.6,
+      "trials": 318,
+      "trial_conversion": 0.2524,
+      "ltv": 2519.34,
+      "converted": 80
+    },
+    {
+      "month": "2026-04",
+      "active_users": 1029,
+      "new_users": 89,
+      "churned_users": 50,
+      "churn_rate": 0.0515,
+      "arpu": 121.3,
+      "mrr": 124817.7,
+      "trials": 251,
+      "trial_conversion": 0.2706,
+      "ltv": 2355.34,
+      "converted": 68
+    },
+    {
+      "month": "2026-05",
+      "active_users": 1106,
+      "new_users": 120,
+      "churned_users": 43,
+      "churn_rate": 0.0424,
+      "arpu": 127.44,
+      "mrr": 140948.64,
+      "trials": 350,
+      "trial_conversion": 0.2565,
+      "ltv": 3005.66,
+      "converted": 90
+    },
+    {
+      "month": "2026-06",
+      "active_users": 1209,
+      "new_users": 150,
+      "churned_users": 47,
+      "churn_rate": 0.043,
+      "arpu": 126.27,
+      "mrr": 152660.43,
+      "trials": 428,
+      "trial_conversion": 0.242,
+      "ltv": 2936.51,
+      "converted": 104
+    },
+    {
+      "month": "2026-07",
+      "active_users": 1298,
+      "new_users": 145,
+      "churned_users": 56,
+      "churn_rate": 0.0467,
+      "arpu": 133.1,
+      "mrr": 172763.8,
+      "trials": 454,
+      "trial_conversion": 0.2704,
+      "ltv": 2850.11,
+      "converted": 123
+    },
+    {
+      "month": "2026-08",
+      "active_users": 1391,
+      "new_users": 144,
+      "churned_users": 51,
+      "churn_rate": 0.0394,
+      "arpu": 130.53,
+      "mrr": 181567.23,
+      "trials": 384,
+      "trial_conversion": 0.267,
+      "ltv": 3312.94,
+      "converted": 103
+    },
+    {
+      "month": "2026-09",
+      "active_users": 1532,
+      "new_users": 193,
+      "churned_users": 52,
+      "churn_rate": 0.0381,
+      "arpu": 135.51,
+      "mrr": 207601.32,
+      "trials": 571,
+      "trial_conversion": 0.217,
+      "ltv": 3556.69,
+      "converted": 124
+    },
+    {
+      "month": "2026-10",
+      "active_users": 1650,
+      "new_users": 178,
+      "churned_users": 60,
+      "churn_rate": 0.0398,
+      "arpu": 134.04,
+      "mrr": 221166.0,
+      "trials": 483,
+      "trial_conversion": 0.2255,
+      "ltv": 3367.84,
+      "converted": 109
+    },
+    {
+      "month": "2026-11",
+      "active_users": 1804,
+      "new_users": 215,
+      "churned_users": 61,
+      "churn_rate": 0.0371,
+      "arpu": 136.25,
+      "mrr": 245795.0,
+      "trials": 654,
+      "trial_conversion": 0.2846,
+      "ltv": 3672.51,
+      "converted": 186
+    },
+    {
+      "month": "2026-12",
+      "active_users": 1993,
+      "new_users": 247,
+      "churned_users": 58,
+      "churn_rate": 0.0325,
+      "arpu": 143.9,
+      "mrr": 286792.7,
+      "trials": 707,
+      "trial_conversion": 0.2522,
+      "ltv": 4427.69,
+      "converted": 178
+    }
+  ],
+  "plans": [
+    {
+      "plan": "Starter",
+      "users": 916,
+      "mrr_share": 0.22
+    },
+    {
+      "plan": "Growth",
+      "users": 737,
+      "mrr_share": 0.41
+    },
+    {
+      "plan": "Scale",
+      "users": 340,
+      "mrr_share": 0.37
+    }
+  ],
+  "headline": {
+    "mrr": 286792.7,
+    "churn_rate": 0.0325,
+    "ltv": 4427.69,
+    "trial_conversion": 0.2522,
+    "active_users": 1993
+  },
+  "channels": [
+    {
+      "month": "2026-01",
+      "channel": "Organic",
+      "new_users": 45,
+      "churned_users": 18,
+      "trials": 130,
+      "converted": 36,
+      "active_users": 421
+    },
+    {
+      "month": "2026-01",
+      "channel": "Paid",
+      "new_users": 39,
+      "churned_users": 19,
+      "trials": 126,
+      "converted": 25,
+      "active_users": 282
+    },
+    {
+      "month": "2026-01",
+      "channel": "Referral",
+      "new_users": 19,
+      "churned_users": 8,
+      "trials": 66,
+      "converted": 20,
+      "active_users": 175
+    },
+    {
+      "month": "2026-02",
+      "channel": "Organic",
+      "new_users": 39,
+      "churned_users": 22,
+      "trials": 104,
+      "converted": 30,
+      "active_users": 438
+    },
+    {
+      "month": "2026-02",
+      "channel": "Paid",
+      "new_users": 33,
+      "churned_users": 18,
+      "trials": 130,
+      "converted": 23,
+      "active_users": 297
+    },
+    {
+      "month": "2026-02",
+      "channel": "Referral",
+      "new_users": 18,
+      "churned_users": 6,
+      "trials": 38,
+      "converted": 16,
+      "active_users": 187
+    },
+    {
+      "month": "2026-03",
+      "channel": "Organic",
+      "new_users": 48,
+      "churned_users": 16,
+      "trials": 135,
+      "converted": 38,
+      "active_users": 470
+    },
+    {
+      "month": "2026-03",
+      "channel": "Paid",
+      "new_users": 38,
+      "churned_users": 21,
+      "trials": 127,
+      "converted": 26,
+      "active_users": 314
+    },
+    {
+      "month": "2026-03",
+      "channel": "Referral",
+      "new_users": 26,
+      "churned_users": 7,
+      "trials": 56,
+      "converted": 16,
+      "active_users": 206
+    },
+    {
+      "month": "2026-04",
+      "channel": "Organic",
+      "new_users": 40,
+      "churned_users": 20,
+      "trials": 104,
+      "converted": 32,
+      "active_users": 490
+    },
+    {
+      "month": "2026-04",
+      "channel": "Paid",
+      "new_users": 32,
+      "churned_users": 21,
+      "trials": 112,
+      "converted": 22,
+      "active_users": 325
+    },
+    {
+      "month": "2026-04",
+      "channel": "Referral",
+      "new_users": 17,
+      "churned_users": 9,
+      "trials": 35,
+      "converted": 14,
+      "active_users": 214
+    },
+    {
+      "month": "2026-05",
+      "channel": "Organic",
+      "new_users": 49,
+      "churned_users": 19,
+      "trials": 159,
+      "converted": 44,
+      "active_users": 520
+    },
+    {
+      "month": "2026-05",
+      "channel": "Paid",
+      "new_users": 44,
+      "churned_users": 16,
+      "trials": 124,
+      "converted": 26,
+      "active_users": 353
+    },
+    {
+      "month": "2026-05",
+      "channel": "Referral",
+      "new_users": 27,
+      "churned_users": 8,
+      "trials": 67,
+      "converted": 20,
+      "active_users": 233
+    },
+    {
+      "month": "2026-06",
+      "channel": "Organic",
+      "new_users": 56,
+      "churned_users": 18,
+      "trials": 172,
+      "converted": 48,
+      "active_users": 558
+    },
+    {
+      "month": "2026-06",
+      "channel": "Paid",
+      "new_users": 63,
+      "churned_users": 21,
+      "trials": 195,
+      "converted": 34,
+      "active_users": 395
+    },
+    {
+      "month": "2026-06",
+      "channel": "Referral",
+      "new_users": 31,
+      "churned_users": 8,
+      "trials": 61,
+      "converted": 22,
+      "active_users": 256
+    },
+    {
+      "month": "2026-07",
+      "channel": "Organic",
+      "new_users": 63,
+      "churned_users": 22,
+      "trials": 148,
+      "converted": 55,
+      "active_users": 599
+    },
+    {
+      "month": "2026-07",
+      "channel": "Paid",
+      "new_users": 57,
+      "churned_users": 27,
+      "trials": 221,
+      "converted": 44,
+      "active_users": 425
+    },
+    {
+      "month": "2026-07",
+      "channel": "Referral",
+      "new_users": 25,
+      "churned_users": 7,
+      "trials": 85,
+      "converted": 24,
+      "active_users": 274
+    },
+    {
+      "month": "2026-08",
+      "channel": "Organic",
+      "new_users": 71,
+      "churned_users": 18,
+      "trials": 153,
+      "converted": 46,
+      "active_users": 652
+    },
+    {
+      "month": "2026-08",
+      "channel": "Paid",
+      "new_users": 46,
+      "churned_users": 25,
+      "trials": 172,
+      "converted": 34,
+      "active_users": 446
+    },
+    {
+      "month": "2026-08",
+      "channel": "Referral",
+      "new_users": 27,
+      "churned_users": 8,
+      "trials": 59,
+      "converted": 23,
+      "active_users": 293
+    },
+    {
+      "month": "2026-09",
+      "channel": "Organic",
+      "new_users": 81,
+      "churned_users": 21,
+      "trials": 206,
+      "converted": 61,
+      "active_users": 712
+    },
+    {
+      "month": "2026-09",
+      "channel": "Paid",
+      "new_users": 69,
+      "churned_users": 22,
+      "trials": 248,
+      "converted": 38,
+      "active_users": 493
+    },
+    {
+      "month": "2026-09",
+      "channel": "Referral",
+      "new_users": 43,
+      "churned_users": 9,
+      "trials": 117,
+      "converted": 25,
+      "active_users": 327
+    },
+    {
+      "month": "2026-10",
+      "channel": "Organic",
+      "new_users": 79,
+      "churned_users": 23,
+      "trials": 189,
+      "converted": 48,
+      "active_users": 768
+    },
+    {
+      "month": "2026-10",
+      "channel": "Paid",
+      "new_users": 64,
+      "churned_users": 27,
+      "trials": 221,
+      "converted": 35,
+      "active_users": 530
+    },
+    {
+      "month": "2026-10",
+      "channel": "Referral",
+      "new_users": 35,
+      "churned_users": 10,
+      "trials": 73,
+      "converted": 26,
+      "active_users": 352
+    },
+    {
+      "month": "2026-11",
+      "channel": "Organic",
+      "new_users": 83,
+      "churned_users": 22,
+      "trials": 264,
+      "converted": 71,
+      "active_users": 829
+    },
+    {
+      "month": "2026-11",
+      "channel": "Paid",
+      "new_users": 87,
+      "churned_users": 28,
+      "trials": 289,
+      "converted": 64,
+      "active_users": 589
+    },
+    {
+      "month": "2026-11",
+      "channel": "Referral",
+      "new_users": 45,
+      "churned_users": 11,
+      "trials": 101,
+      "converted": 51,
+      "active_users": 386
+    },
+    {
+      "month": "2026-12",
+      "channel": "Organic",
+      "new_users": 105,
+      "churned_users": 20,
+      "trials": 271,
+      "converted": 82,
+      "active_users": 914
+    },
+    {
+      "month": "2026-12",
+      "channel": "Paid",
+      "new_users": 88,
+      "churned_users": 28,
+      "trials": 321,
+      "converted": 58,
+      "active_users": 649
+    },
+    {
+      "month": "2026-12",
+      "channel": "Referral",
+      "new_users": 54,
+      "churned_users": 10,
+      "trials": 115,
+      "converted": 38,
+      "active_users": 430
+    }
+  ]
+}

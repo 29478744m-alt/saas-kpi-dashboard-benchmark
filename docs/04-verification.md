@@ -84,3 +84,6 @@ HTTP 200 34448 bytes
 ```
 
 说明：浏览器截图验证未跑（本机无 playwright-core，按约束不装包不联网），排 12-30 独立复核补齐。逻辑层已用 node 直接复算 segment/forecast/anomalies 与 Python 独立复算一致。
+
+## 运行证据
+- evidence/run-mobile-20261228.jpg：2026-12-28 手机 Chrome 打开在线版全页截图，KPI 卡、趋势预测、异常清单、环形图、热力表、套餐结构均正常渲染。

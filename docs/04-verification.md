@@ -86,4 +86,11 @@ HTTP 200 34448 bytes
 说明：浏览器截图验证未跑（本机无 playwright-core，按约束不装包不联网），排 12-30 独立复核补齐。逻辑层已用 node 直接复算 segment/forecast/anomalies 与 Python 独立复算一致。
 
 ## 运行证据
-- evidence/run-mobile-20261228.jpg：2026-12-28 手机 Chrome 打开在线版全页截图，KPI 卡、趋势预测、异常清单、环形图、热力表、套餐结构均正常渲染。
+- docs/evidence/run-mobile-20261228.html：2026-12-28 手机自带浏览器打开在线版全页截图（原图 base64 内嵌，连接器只支持 UTF-8 文本推送），KPI 卡、趋势预测、异常清单、环形图、热力表、套餐结构均正常渲染。在线查看：https://29478744m-alt.github.io/saas-kpi-dashboard-benchmark/docs/evidence/run-mobile-20261228.html
+
+## 7. 最终版复验（2026-12-29 上午，交付前收尾）
+
+- app/index.html 最终版 36,241 字节（美学优化轮后），sha256 前 16 位 eb66c3b434db2454。
+- 外部引用检查：src/href 外链 0 处，零依赖单文件不变。
+- headline 四数由页面 JS 按合成数据实时计算（MRR $286,793、流失率 3.25%、LTV $4,428、试用转付费率 25.22%），与第 6 节双路复算一致，数据文件未改动。
+- 公开仓与 Pages 在线版 2026-12-29 上午实查可打开；运行截图已入仓 docs/evidence/，仓自包含。
